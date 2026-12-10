@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Plan 2027 GT" />
+  <title>Plan 2027 GT • Control Sincronizado</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background-color: #0b1120; color: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    .card { background-color: #131c31; border: 1px solid #1e293b; }
+    .checked-row { opacity: 0.55; text-decoration: line-through; }
+  </style>
+</head>
+<body class="min-h-screen pb-24">
+
+  <!-- ENCABEZADO -->
+  <header class="sticky top-0 z-20 bg-[#0b1120]/95 backdrop-blur border-b border-slate-800 px-4 py-3">
+    <div class="max-w-xl mx-auto flex items-center justify-between">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span class="text-xs font-semibold tracking-wider text-emerald-400 uppercase">Guatemala • 2027</span>
+        </div>
+        <h1 class="text-lg font-bold text-white">Plan 2027 GT</h1>
+      </div>
+      <div class="text-right">
+        <span id="syncStatus" class="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300">Conectando...</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-xl mx-auto px-4 pt-4 space-y-5">
+
+    <!-- SELECTOR DE QUINCENA -->
+    <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-900 border border-slate-800">
+      <button id="btnQ1" onclick="setQuincena('q1')" class="py-2.5 text-sm font-semibold rounded-lg transition bg-emerald-600 text-white">
+        Quincena 1 • Día 15
+      </button>
+      <button id="btnQ2" onclick="setQuincena('q2')" class="py-2.5 text-sm font-semibold rounded-lg transition text-slate-400">
+        Quincena 2 • Día 30
+      </button>
+    </div>
+
+    <!-- RESUMEN QUINCENAL -->
+    <section class="card rounded-2xl p-4 space-y-4">
+      <div class="flex justify-between items-start">
+        <div>
+          <p class="text-xs text-slate-400">Ingreso Base Quincenal</p>
+          <p class="text-3xl font-extrabold text-white mt-0.5">Q3,292.50</p>
+        </div>
+        <button onclick="resetQuincena()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">
+          Reiniciar Quincena
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800">
+          <p class="text-xs text-slate-400">Pagado / Cubierto</p>
+          <p id="paidTotal" class="text-lg font-bold text-emerald-400 mt-0.5">Q0.00</p>
+        </div>
+        <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800">
+          <p class="text-xs text-slate-400">Pendiente por Cubrir</p>
+          <p id="pendingTotal" class="text-lg font-bold text-amber-400 mt-0.5">Q3,292.50</p>
+        </div>
+      </div>
+
+      <!-- BARRA PROGRESO QUINCENA -->
+      <div>
+        <div class="flex justify-between text-xs text-slate-400 mb-1">
+          <span>Progreso de la quincena</span>
+          <span id="qPercent">0%</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+          <div id="qBar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHECKLIST QUINCENAL -->
+    <section class="space-y-2.5">
+      <div class="flex justify-between items-center px-1">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">Distribución Quincenal</h2>
+        <span class="text-xs text-slate-500">Sincronizado en tiempo real</span>
+      </div>
+      <div id="checklistContainer" class="space-y-2.5"></div>
+    </section>
+
+    <!-- METAS 2027 -->
+    <section class="card rounded-2xl p-4 space-y-4">
+      <div class="flex justify-between items-center">
+        <h2 class="text-sm font-bold text-white">Fondo Metas 2027 (Brasil + Camioneta)</h2>
+        <span id="goalsTotalBadge" class="text-sm font-bold text-emerald-400">Q0.00</span>
+      </div>
+
+      <!-- Meta 1: Brasil -->
+      <div class="space-y-1">
+        <div class="flex justify-between text-xs">
+          <span class="text-slate-300">✈️ Viaje a Brasil (Meta: Q11,500)</span>
+          <span id="brasilText" class="text-slate-400">Q0 / Q11,500</span>
+        </div>
+        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+          <div id="brasilBar" class="h-full bg-sky-400 transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Meta 2: Camioneta -->
+      <div class="space-y-1">
+        <div class="flex justify-between text-xs">
+          <span class="text-slate-300">🚙 Santa Fe / CX-5 2015 (Brecha: Q53,500)</span>
+          <span id="suvText" class="text-slate-400">Q0 / Q53,500</span>
+        </div>
+        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+          <div id="suvBar" class="h-full bg-emerald-400 transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Aporte Manual Extra (Comisiones / Bonos) -->
+      <div class="pt-2 border-t border-slate-800 flex gap-2">
+        <input id="extraAmount" type="number" placeholder="Aporte extra (Q) ej. 480" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+        <button onclick="addExtraSavings()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold rounded-xl whitespace-nowrap">
+          + Sumar
+        </button>
+      </div>
+    </section>
+
+    <!-- CALCULADORA COMISIONES 80/20 -->
+    <section class="card rounded-2xl p-4 space-y-3">
+      <h2 class="text-sm font-bold text-white">Calculadora de Comisiones (Regla 80/20)</h2>
+      <div class="flex gap-2">
+        <input id="commInput" type="number" oninput="calcCommission()" placeholder="Monto de comisión recibida (Q)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+      </div>
+      <div class="grid grid-cols-2 gap-3 text-center">
+        <div class="bg-slate-900 p-2.5 rounded-xl border border-slate-800">
+          <p class="text-xs text-slate-400">80% Directo a Metas</p>
+          <p id="comm80" class="text-base font-bold text-emerald-400">Q0.00</p>
+        </div>
+        <div class="bg-slate-900 p-2.5 rounded-xl border border-slate-800">
+          <p class="text-xs text-slate-400">20% Libre para Ti</p>
+          <p id="comm20" class="text-base font-bold text-purple-400">Q0.00</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- EJERCICIO SEMANAL -->
+    <section class="card rounded-2xl p-4 space-y-3">
+      <div class="flex justify-between items-center">
+        <h2 class="text-sm font-bold text-white">💪 Entrenamientos de la Semana</h2>
+        <button onclick="resetWorkouts()" class="text-xs text-slate-400 hover:text-white">Reiniciar</button>
+      </div>
+      <div id="workoutDays" class="grid grid-cols-7 gap-1.5 text-center"></div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // PEGA AQUÍ LA URL DE TU FIREBASE REALTIME DATABASE (sin barra / al final)
+    // Ejemplo: "https://plan-2027-gt-default-rtdb.firebaseio.com"
+    // =========================================================================
+    const FIREBASE_URL = "PEGA_AQUI_TU_URL_DE_FIREBASE";
+
+    const ITEMS = [
+      { id: "ahorro", title: "Transferir a cuenta separada / CDP", desc: "Ahorro intocable • Minuto 1", amount: 1750.00, isSavings: true },
+      { id: "casa", title: "Aporte en Casa", desc: "Compromiso familiar quincenal", amount: 600.00 },
+      { id: "super", title: "Supermercado y Despensa", desc: "Compras base para cocinar en casa", amount: 300.00 },
+      { id: "servicios", title: "Servicios (Luz, Agua, Net, Cel)", desc: "Apartado quincenal fijo", amount: 150.00 },
+      { id: "gym", title: "Gimnasio / Entrenamiento", desc: "Mensualidad fitness cubierta", amount: 125.00 },
+      { id: "gasolina", title: "Gasolina y Parqueos", desc: "Movilidad Mazda 3", amount: 125.00 },
+      { id: "salidas", title: "Salidas y Comidas Fuera", desc: "Retirar en efectivo • Tope quincenal", amount: 125.00 },
+      { id: "carro", title: "Fondo Mantenimiento / Seguro Carro", desc: "Reserva acumulable", amount: 117.50 }
+    ];
+
+    const DAYS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
+
+    let state = {
+      activeQ: "q1",
+      q1: {},
+      q2: {},
+      extraSavings: 0,
+      workouts: {}
+    };
+
+    function formatQ(num) {
+      return "Q" + Number(num).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    async function loadData() {
+      const statusEl = document.getElementById("syncStatus");
+      if (!FIREBASE_URL.startsWith("http")) {
+        const local = localStorage.getItem("plan2027_local");
+        if (local) state = { ...state, ...JSON.parse(local) };
+        statusEl.textContent = "Modo Local";
+        render();
+        return;
+      }
+      try {
+        const res = await fetch(`${FIREBASE_URL}/plan2027.json`);
+        const data = await res.json();
+        if (data) state = { ...state, ...data };
+        statusEl.textContent = "☁️ Sincronizado";
+        statusEl.className = "text-xs px-2.5 py-1 rounded-full bg-emerald-950 text-emerald-400 border border-emerald-800";
+      } catch (e) {
+        statusEl.textContent = "Sin conexión";
+      }
+      render();
+    }
+
+    async function saveData() {
+      localStorage.setItem("plan2027_local", JSON.stringify(state));
+      const statusEl = document.getElementById("syncStatus");
+      if (!FIREBASE_URL.startsWith("http")) return;
+      statusEl.textContent = "Guardando...";
+      try {
+        await fetch(`${FIREBASE_URL}/plan2027.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(state)
+        });
+        statusEl.textContent = "☁️ Sincronizado";
+      } catch (e) {
+        statusEl.textContent = "Error al guardar";
+      }
+    }
+
+    function setQuincena(q) {
+      state.activeQ = q;
+      render();
+      saveData();
+    }
+
+    function toggleItem(id) {
+      const q = state.activeQ;
+      if (!state[q]) state[q] = {};
+      const wasChecked = !!state[q][id];
+      state[q][id] = !wasChecked;
+
+      if (id === "ahorro") {
+        state.extraSavings = Math.max(0, (state.extraSavings || 0) + (!wasChecked ? 1750 : -1750));
+      }
+      render();
+      saveData();
+    }
+
+    function resetQuincena() {
+      if (!confirm("¿Reiniciar las casillas de esta quincena para el nuevo pago?")) return;
+      state[state.activeQ] = {};
+      render();
+      saveData();
+    }
+
+    function addExtraSavings() {
+      const input = document.getElementById("extraAmount");
+      const val = parseFloat(input.value);
+      if (!val || val <= 0) return;
+      state.extraSavings = (state.extraSavings || 0) + val;
+      input.value = "";
+      render();
+      saveData();
+    }
+
+    function calcCommission() {
+      const val = parseFloat(document.getElementById("commInput").value) || 0;
+      document.getElementById("comm80").textContent = formatQ(val * 0.8);
+      document.getElementById("comm20").textContent = formatQ(val * 0.2);
+    }
+
+    function toggleWorkout(idx) {
+      if (!state.workouts) state.workouts = {};
+      state.workouts[idx] = !state.workouts[idx];
+      render();
+      saveData();
+    }
+
+    function resetWorkouts() {
+      state.workouts = {};
+      render();
+      saveData();
+    }
+
+    function render() {
+      const isQ1 = state.activeQ === "q1";
+      document.getElementById("btnQ1").className = `py-2.5 text-sm font-semibold rounded-lg transition ${isQ1 ? "bg-emerald-600 text-white" : "text-slate-400"}`;
+      document.getElementById("btnQ2").className = `py-2.5 text-sm font-semibold rounded-lg transition ${!isQ1 ? "bg-emerald-600 text-white" : "text-slate-400"}`;
+
+      const currentChecks = state[state.activeQ] || {};
+      let paid = 0;
+      const container = document.getElementById("checklistContainer");
+      container.innerHTML = "";
+
+      ITEMS.forEach(item => {
+        const checked = !!currentChecks[item.id];
+        if (checked) paid += item.amount;
+
+        const row = document.createElement("div");
+        row.onclick = () => toggleItem(item.id);
+        row.className = `card rounded-xl p-3.5 flex items-center justify-between cursor-pointer transition active:scale-[0.99] ${checked ? "checked-row" : ""} ${item.isSavings ? "border-emerald-800/60" : ""}`;
+        row.innerHTML = `
+          <div class="flex items-center gap-3">
+            <div class="w-6 h-6 rounded-full flex items-center justify-center border ${checked ? "bg-emerald-500 border-emerald-500 text-slate-950 font-bold" : "border-slate-600"}">
+              ${checked ? "✓" : ""}
+            </div>
+            <div>
+              <p class="text-sm font-semibold text-white">${item.title}</p>
+              <p class="text-xs ${item.isSavings ? "text-emerald-400" : "text-slate-400"}">${item.desc}</p>
+            </div>
+          </div>
+          <span class="text-sm font-bold ${item.isSavings ? "text-emerald-400" : "text-slate-200"}">${formatQ(item.amount)}</span>
+        `;
+        container.appendChild(row);
+      });
+
+      const totalQ = 3292.50;
+      const pending = Math.max(0, totalQ - paid);
+      const pct = Math.round((paid / totalQ) * 100);
+
+      document.getElementById("paidTotal").textContent = formatQ(paid);
+      document.getElementById("pendingTotal").textContent = formatQ(pending);
+      document.getElementById("qPercent").textContent = pct + "%";
+      document.getElementById("qBar").style.width = pct + "%";
+
+      // Metas 2027 (Brasil Q11,500 primero, luego Camioneta Q53,500)
+      const saved = state.extraSavings || 0;
+      document.getElementById("goalsTotalBadge").textContent = formatQ(saved);
+
+      const brasilSaved = Math.min(11500, saved);
+      const suvSaved = Math.max(0, Math.min(53500, saved - 11500));
+
+      document.getElementById("brasilText").textContent = `Q${brasilSaved.toLocaleString()} / Q11,500`;
+      document.getElementById("brasilBar").style.width = Math.min(100, (brasilSaved / 11500) * 100) + "%";
+
+      document.getElementById("suvText").textContent = `Q${suvSaved.toLocaleString()} / Q53,500`;
+      document.getElementById("suvBar").style.width = Math.min(100, (suvSaved / 53500) * 100) + "%";
+
+      // Workouts
+      const wContainer = document.getElementById("workoutDays");
+      wContainer.innerHTML = "";
+      DAYS.forEach((day, idx) => {
+        const done = !!(state.workouts && state.workouts[idx]);
+        const btn = document.createElement("button");
+        btn.onclick = () => toggleWorkout(idx);
+        btn.className = `py-2 rounded-xl text-xs font-bold border transition ${done ? "bg-emerald-600 border-emerald-500 text-white" : "bg-slate-900 border-slate-800 text-slate-400"}`;
+        btn.textContent = day;
+        wContainer.appendChild(btn);
+      });
+    }
+
+    loadData();
+    setInterval(loadData, 15000); // Actualiza cada 15s si cambias algo en otro dispositivo
+  </script>
+</body>
+</html>
