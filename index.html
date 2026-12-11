@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Plan 2027 GT" />
-  <title>Plan 2027 GT • Control Sincronizado</title>
+  <meta name="apple-mobile-web-app-title" content="Control Quincenal" />
+  <title>Control de Gastos e Ingresos</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body { background-color: #0b1120; color: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
@@ -22,9 +22,9 @@
       <div>
         <div class="flex items-center gap-2">
           <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-          <span id="profileBadge" class="text-xs font-semibold tracking-wider text-emerald-400 uppercase">Guatemala • 2027</span>
+          <span id="profileBadge" class="text-xs font-semibold tracking-wider text-emerald-400 uppercase">Flujo Quincenal</span>
         </div>
-        <h1 class="text-lg font-bold text-white">Plan 2027 GT</h1>
+        <h1 class="text-lg font-bold text-white">Control de Gastos</h1>
       </div>
       <div class="flex items-center gap-2">
         <button onclick="openSettings()" class="text-xs px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">
@@ -33,7 +33,7 @@
         <button onclick="shareBlankLink()" class="text-xs px-2.5 py-1.5 rounded-lg bg-emerald-950 hover:bg-emerald-900 text-emerald-300 border border-emerald-800">
           🔗 Compartir
         </button>
-        <span id="syncStatus" class="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300">...</span>
+        <span id="syncStatus" class="text-xs px-2 py-1 rounded-full bg-slate-800 text-slate-300">...</span>
       </div>
     </div>
   </header>
@@ -50,12 +50,13 @@
       </button>
     </div>
 
-    <!-- RESUMEN QUINCENAL -->
+    <!-- RESUMEN DE FLUJO QUINCENAL -->
     <section class="card rounded-2xl p-4 space-y-4">
       <div class="flex justify-between items-start">
         <div>
-          <p class="text-xs text-slate-400">Ingreso Base Quincenal</p>
-          <p id="incomeDisplay" class="text-3xl font-extrabold text-white mt-0.5">Q3,292.50</p>
+          <p class="text-xs text-slate-400">Saldo Disponible Real</p>
+          <p id="availableBalance" class="text-3xl font-extrabold text-white mt-0.5">Q0.00</p>
+          <p id="incomeBreakdown" class="text-xs text-slate-400 mt-1">Base: Q0.00 + Extra: Q0.00</p>
         </div>
         <button onclick="resetQuincena()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">
           Reiniciar Quincena
@@ -64,19 +65,19 @@
 
       <div class="grid grid-cols-2 gap-3">
         <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800">
-          <p class="text-xs text-slate-400">Pagado / Cubierto</p>
-          <p id="paidTotal" class="text-lg font-bold text-emerald-400 mt-0.5">Q0.00</p>
+          <p class="text-xs text-slate-400">Ingresos Totales</p>
+          <p id="totalIncomeDisplay" class="text-lg font-bold text-emerald-400 mt-0.5">Q0.00</p>
         </div>
         <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800">
-          <p class="text-xs text-slate-400">Pendiente por Cubrir</p>
-          <p id="pendingTotal" class="text-lg font-bold text-amber-400 mt-0.5">Q0.00</p>
+          <p class="text-xs text-slate-400">Total Gastado / Cubierto</p>
+          <p id="totalSpentDisplay" class="text-lg font-bold text-rose-400 mt-0.5">Q0.00</p>
         </div>
       </div>
 
-      <!-- BARRA PROGRESO QUINCENA -->
+      <!-- BARRA DE USO DE INGRESOS -->
       <div>
         <div class="flex justify-between text-xs text-slate-400 mb-1">
-          <span>Progreso de la quincena</span>
+          <span>Porcentaje utilizado del ingreso</span>
           <span id="qPercent">0%</span>
         </div>
         <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
@@ -85,68 +86,64 @@
       </div>
     </section>
 
-    <!-- CHECKLIST QUINCENAL -->
+    <!-- INGRESOS EXTRA DE LA QUINCENA -->
+    <section class="card rounded-2xl p-4 space-y-3">
+      <div class="flex justify-between items-center">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-400">+ Ingresos Extra (Comisiones / Otros)</h2>
+        <span id="extraIncomeBadge" class="text-xs font-bold text-emerald-400">Q0.00</span>
+      </div>
+      <div class="flex gap-2">
+        <input id="extraIncDesc" type="text" placeholder="Concepto (ej. Comisión)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500" />
+        <input id="extraIncAmt" type="number" step="0.01" placeholder="Monto (Q)" class="w-28 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500" />
+        <button onclick="addExtraIncome()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl whitespace-nowrap">
+          +
+        </button>
+      </div>
+      <div id="extraIncomeList" class="space-y-1.5"></div>
+    </section>
+
+    <!-- CHECKLIST DE GASTOS FIJOS -->
     <section class="space-y-2.5">
       <div class="flex justify-between items-center px-1">
-        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">Distribución Quincenal</h2>
-        <button onclick="openSettings()" class="text-xs text-emerald-400 hover:underline">+ Personalizar montos</button>
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">Pagos Fijos de la Quincena</h2>
+        <button onclick="openSettings()" class="text-xs text-emerald-400 hover:underline">Editar lista / Metas</button>
       </div>
       <div id="checklistContainer" class="space-y-2.5"></div>
     </section>
 
-    <!-- METAS 2027 -->
-    <section class="card rounded-2xl p-4 space-y-4">
+    <!-- REGISTRO DE GASTOS VARIABLES / DIARIOS -->
+    <section class="card rounded-2xl p-4 space-y-3">
       <div class="flex justify-between items-center">
-        <h2 class="text-sm font-bold text-white">Fondo Metas 2027</h2>
-        <span id="goalsTotalBadge" class="text-sm font-bold text-emerald-400">Q0.00</span>
+        <h2 class="text-xs font-bold uppercase tracking-wider text-amber-400">- Gastos Variables / Diarios</h2>
+        <span id="varExpenseBadge" class="text-xs font-bold text-amber-400">Q0.00</span>
       </div>
-
-      <!-- Meta 1 -->
-      <div class="space-y-1">
-        <div class="flex justify-between text-xs">
-          <span id="goal1Label" class="text-slate-300">✈️ Viaje a Brasil</span>
-          <span id="brasilText" class="text-slate-400">Q0 / Q11,500</span>
-        </div>
-        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-          <div id="brasilBar" class="h-full bg-sky-400 transition-all duration-300" style="width: 0%"></div>
-        </div>
-      </div>
-
-      <!-- Meta 2 -->
-      <div class="space-y-1">
-        <div class="flex justify-between text-xs">
-          <span id="goal2Label" class="text-slate-300">🚙 Santa Fe / CX-5 2015</span>
-          <span id="suvText" class="text-slate-400">Q0 / Q53,500</span>
-        </div>
-        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-          <div id="suvBar" class="h-full bg-emerald-400 transition-all duration-300" style="width: 0%"></div>
-        </div>
-      </div>
-
-      <!-- Aporte Manual Extra -->
-      <div class="pt-2 border-t border-slate-800 flex gap-2">
-        <input id="extraAmount" type="number" placeholder="Aporte extra (Q) ej. 480" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
-        <button onclick="addExtraSavings()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold rounded-xl whitespace-nowrap">
-          + Sumar
+      <div class="flex gap-2">
+        <input id="varExpDesc" type="text" placeholder="¿En qué gastaste? (ej. Café, Farmacia)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500" />
+        <input id="varExpAmt" type="number" step="0.01" placeholder="Monto (Q)" class="w-28 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500" />
+        <button onclick="addVarExpense()" class="px-3.5 py-2 bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold rounded-xl whitespace-nowrap">
+          +
         </button>
       </div>
+      <div id="varExpenseList" class="space-y-1.5"></div>
     </section>
 
-    <!-- CALCULADORA COMISIONES 80/20 -->
-    <section class="card rounded-2xl p-4 space-y-3">
-      <h2 class="text-sm font-bold text-white">Calculadora de Comisiones (Regla 80/20)</h2>
-      <div class="flex gap-2">
-        <input id="commInput" type="number" oninput="calcCommission()" placeholder="Monto de comisión recibida (Q)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+    <!-- SECCIÓN OPCIONAL DE METAS DE AHORRO -->
+    <section id="goalsSection" class="card rounded-2xl p-4 space-y-4 hidden">
+      <div class="flex justify-between items-center">
+        <div>
+          <h2 class="text-xs font-bold uppercase tracking-wider text-sky-400">🎯 Metas de Ahorro</h2>
+          <p class="text-[11px] text-slate-400">Ahorro acumulado total</p>
+        </div>
+        <span id="goalsTotalBadge" class="text-base font-extrabold text-sky-400">Q0.00</span>
       </div>
-      <div class="grid grid-cols-2 gap-3 text-center">
-        <div class="bg-slate-900 p-2.5 rounded-xl border border-slate-800">
-          <p class="text-xs text-slate-400">80% Directo a Metas</p>
-          <p id="comm80" class="text-base font-bold text-emerald-400">Q0.00</p>
-        </div>
-        <div class="bg-slate-900 p-2.5 rounded-xl border border-slate-800">
-          <p class="text-xs text-slate-400">20% Libre para Ti</p>
-          <p id="comm20" class="text-base font-bold text-purple-400">Q0.00</p>
-        </div>
+
+      <div id="goalsListContainer" class="space-y-3"></div>
+
+      <div class="pt-2 border-t border-slate-800 flex gap-2">
+        <input id="goalAddAmt" type="number" step="0.01" placeholder="Sumar o restar ahorro (ej. 500 o -200)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500" />
+        <button onclick="adjustGoalSavings()" class="px-3.5 py-2 bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold rounded-xl whitespace-nowrap">
+          Aplicar
+        </button>
       </div>
     </section>
 
@@ -169,354 +166,33 @@
         <button onclick="closeSettings()" class="text-slate-400 hover:text-white text-lg">✕</button>
       </div>
 
-      <div class="space-y-3">
+      <div class="space-y-4">
+        <!-- Sueldo Base -->
         <div>
           <label class="text-xs text-slate-400">Tu Sueldo Base Quincenal (Q)</label>
           <input id="cfgIncome" type="number" step="0.01" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
         </div>
 
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="text-xs text-slate-400">Nombre Meta 1</label>
-            <input id="cfgGoal1Name" type="text" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
-          </div>
-          <div>
-            <label class="text-xs text-slate-400">Monto Meta 1 (Q)</label>
-            <input id="cfgGoal1Target" type="number" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="text-xs text-slate-400">Nombre Meta 2</label>
-            <input id="cfgGoal2Name" type="text" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
-          </div>
-          <div>
-            <label class="text-xs text-slate-400">Monto Meta 2 (Q)</label>
-            <input id="cfgGoal2Target" type="number" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
-          </div>
-        </div>
-
+        <!-- Pagos Fijos -->
         <div class="pt-2 border-t border-slate-800">
           <div class="flex justify-between items-center mb-2">
-            <label class="text-xs font-bold uppercase text-slate-400">Rubros de tu Quincena</label>
+            <label class="text-xs font-bold uppercase text-slate-400">Pagos Fijos Quincenales</label>
             <button onclick="addConfigRow()" class="text-xs text-emerald-400 hover:underline">+ Agregar rubro</button>
           </div>
-          <div id="cfgItemsList" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+          <div id="cfgItemsList" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
         </div>
-      </div>
 
-      <div class="flex gap-2 pt-3 border-t border-slate-800">
-        <button onclick="closeSettings()" class="w-1/2 py-2.5 rounded-xl bg-slate-800 text-slate-300 text-sm font-semibold">Cancelar</button>
-        <button onclick="saveSettings()" class="w-1/2 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold">Guardar Cambios</button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const FIREBASE_URL = "https://plan2027-37a4b-default-rtdb.firebaseio.com";
-
-    // Detectar si entra por enlace compartido (?perfil=nombre o ?modo=nuevo)
-    const params = new URLSearchParams(window.location.search);
-    let profileKey = params.get("perfil");
-    const isBlankMode = params.get("modo") === "nuevo";
-
-    if (isBlankMode && !profileKey) {
-      const randomId = "invitado_" + Math.random().toString(36).substring(2, 8);
-      window.location.replace(`${window.location.pathname}?perfil=${randomId}`);
-    }
-
-    const DB_NODE = profileKey ? `perfiles/${profileKey.replace(/[^a-zA-Z0-9_-]/g, "")}` : "plan2027";
-
-    const DEFAULT_PERSONAL_ITEMS = [
-      { id: "ahorro", title: "Transferir a cuenta separada / CDP", desc: "Ahorro intocable • Minuto 1", amount: 1750.00, isSavings: true },
-      { id: "casa", title: "Aporte en Casa", desc: "Compromiso familiar quincenal", amount: 600.00 },
-      { id: "super", title: "Supermercado y Despensa", desc: "Compras base para cocinar en casa", amount: 300.00 },
-      { id: "servicios", title: "Servicios (Luz, Agua, Net, Cel)", desc: "Apartado quincenal fijo", amount: 150.00 },
-      { id: "gym", title: "Gimnasio / Entrenamiento", desc: "Mensualidad fitness cubierta", amount: 125.00 },
-      { id: "gasolina", title: "Gasolina y Parqueos", desc: "Movilidad Mazda 3", amount: 125.00 },
-      { id: "salidas", title: "Salidas y Comidas Fuera", desc: "Retirar en efectivo • Tope quincenal", amount: 125.00 },
-      { id: "carro", title: "Fondo Mantenimiento / Seguro Carro", desc: "Reserva acumulable", amount: 117.50 }
-    ];
-
-    const BLANK_TEMPLATE_ITEMS = [
-      { id: "ahorro", title: "Ahorro Metas (Págate primero)", desc: "Transferir apenas cae el sueldo", amount: 0, isSavings: true },
-      { id: "vivienda", title: "Vivienda / Alquiler / Aporte", desc: "Compromiso quincenal", amount: 0 },
-      { id: "comida", title: "Supermercado y Alimentación", desc: "Despensa quincenal", amount: 0 },
-      { id: "servicios", title: "Servicios (Luz, Agua, Internet, Cel)", desc: "Pagos fijos", amount: 0 },
-      { id: "transporte", title: "Transporte / Gasolina", desc: "Movilidad quincenal", amount: 0 },
-      { id: "estilo", title: "Gimnasio / Recreación / Salidas", desc: "Tope quincenal", amount: 0 }
-    ];
-
-    const DAYS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
-
-    let state = {
-      activeQ: "q1",
-      income: profileKey ? 0 : 3292.50,
-      goal1Name: profileKey ? "🎯 Meta 1 (ej. Viaje)" : "✈️ Viaje a Brasil",
-      goal1Target: profileKey ? 0 : 11500,
-      goal2Name: profileKey ? "🎯 Meta 2 (ej. Vehículo / Fondo)" : "🚙 Santa Fe / CX-5 2015",
-      goal2Target: profileKey ? 0 : 53500,
-      items: profileKey ? JSON.parse(JSON.stringify(BLANK_TEMPLATE_ITEMS)) : JSON.parse(JSON.stringify(DEFAULT_PERSONAL_ITEMS)),
-      q1: {},
-      q2: {},
-      extraSavings: 0,
-      workouts: {}
-    };
-
-    function formatQ(num) {
-      return "Q" + Number(num || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    }
-
-    async function loadData() {
-      const statusEl = document.getElementById("syncStatus");
-      if (profileKey) {
-        document.getElementById("profileBadge").textContent = `Perfil Personalizado`;
-      }
-      try {
-        const res = await fetch(`${FIREBASE_URL}/${DB_NODE}.json`);
-        const data = await res.json();
-        if (data) {
-          state = { ...state, ...data };
-          if (!state.items || !state.items.length) {
-            state.items = profileKey ? BLANK_TEMPLATE_ITEMS : DEFAULT_PERSONAL_ITEMS;
-          }
-        }
-        statusEl.textContent = "☁️";
-        statusEl.title = "Sincronizado en tiempo real";
-        statusEl.className = "text-xs px-2 py-1 rounded-full bg-emerald-950 text-emerald-400 border border-emerald-800";
-      } catch (e) {
-        const local = localStorage.getItem(`plan2027_${DB_NODE}`);
-        if (local) state = { ...state, ...JSON.parse(local) };
-        statusEl.textContent = "Local";
-      }
-      render();
-    }
-
-    async function saveData() {
-      localStorage.setItem(`plan2027_${DB_NODE}`, JSON.stringify(state));
-      const statusEl = document.getElementById("syncStatus");
-      statusEl.textContent = "...";
-      try {
-        await fetch(`${FIREBASE_URL}/${DB_NODE}.json`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(state)
-        });
-        statusEl.textContent = "☁️";
-      } catch (e) {
-        statusEl.textContent = "⚠️";
-      }
-    }
-
-    function shareBlankLink() {
-      const baseUrl = window.location.origin + window.location.pathname;
-      const shareUrl = `${baseUrl}?modo=nuevo`;
-      navigator.clipboard.writeText(shareUrl).then(() => {
-        alert("¡Enlace en blanco copiado!\n\nEnvía este link a quien quieras. Al abrirlo le aparecerá todo en Q0.00 y con su propio espacio privado:\n\n" + shareUrl);
-      }).catch(() => {
-        prompt("Copia este enlace para compartir la plantilla en Q0.00:", shareUrl);
-      });
-    }
-
-    function openSettings() {
-      document.getElementById("cfgIncome").value = state.income || 0;
-      document.getElementById("cfgGoal1Name").value = state.goal1Name || "";
-      document.getElementById("cfgGoal1Target").value = state.goal1Target || 0;
-      document.getElementById("cfgGoal2Name").value = state.goal2Name || "";
-      document.getElementById("cfgGoal2Target").value = state.goal2Target || 0;
-
-      const list = document.getElementById("cfgItemsList");
-      list.innerHTML = "";
-      state.items.forEach((item, idx) => renderConfigRow(item, idx));
-      document.getElementById("settingsModal").classList.remove("hidden");
-    }
-
-    function renderConfigRow(item = { id: "item_" + Date.now(), title: "", desc: "Gasto quincenal", amount: 0, isSavings: false }, idx = 0) {
-      const list = document.getElementById("cfgItemsList");
-      const div = document.createElement("div");
-      div.className = "flex gap-2 items-center bg-slate-900 p-2 rounded-xl border border-slate-800 cfg-row";
-      div.dataset.id = item.id;
-      div.dataset.savings = item.isSavings ? "1" : "0";
-      div.dataset.desc = item.desc || "Gasto quincenal";
-      div.innerHTML = `
-        <input type="text" value="${item.title}" placeholder="Nombre del gasto" class="cfg-title w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
-        <input type="number" step="0.01" value="${item.amount}" placeholder="Q0" class="cfg-amount w-28 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white text-right" />
-        <button onclick="this.parentElement.remove()" class="text-slate-500 hover:text-rose-400 px-1 text-sm">✕</button>
-      `;
-      list.appendChild(div);
-    }
-
-    function addConfigRow() {
-      renderConfigRow();
-    }
-
-    function closeSettings() {
-      document.getElementById("settingsModal").classList.add("hidden");
-    }
-
-    function saveSettings() {
-      state.income = parseFloat(document.getElementById("cfgIncome").value) || 0;
-      state.goal1Name = document.getElementById("cfgGoal1Name").value.trim() || "Meta 1";
-      state.goal1Target = parseFloat(document.getElementById("cfgGoal1Target").value) || 0;
-      state.goal2Name = document.getElementById("cfgGoal2Name").value.trim() || "Meta 2";
-      state.goal2Target = parseFloat(document.getElementById("cfgGoal2Target").value) || 0;
-
-      const newItems = [];
-      document.querySelectorAll(".cfg-row").forEach(row => {
-        const title = row.querySelector(".cfg-title").value.trim();
-        const amount = parseFloat(row.querySelector(".cfg-amount").value) || 0;
-        if (title) {
-          newItems.push({
-            id: row.dataset.id,
-            title,
-            desc: row.dataset.savings === "1" ? "Ahorro intocable • Minuto 1" : row.dataset.desc,
-            amount,
-            isSavings: row.dataset.savings === "1"
-          });
-        }
-      });
-      state.items = newItems;
-      closeSettings();
-      render();
-      saveData();
-    }
-
-    function setQuincena(q) {
-      state.activeQ = q;
-      render();
-      saveData();
-    }
-
-    function toggleItem(id) {
-      const q = state.activeQ;
-      if (!state[q]) state[q] = {};
-      const wasChecked = !!state[q][id];
-      state[q][id] = !wasChecked;
-
-      const itemObj = state.items.find(i => i.id === id);
-      if (itemObj && itemObj.isSavings) {
-        const amt = Number(itemObj.amount) || 0;
-        state.extraSavings = Math.max(0, (state.extraSavings || 0) + (!wasChecked ? amt : -amt));
-      }
-      render();
-      saveData();
-    }
-
-    function resetQuincena() {
-      if (!confirm("¿Reiniciar las casillas de esta quincena para el nuevo pago?")) return;
-      state[state.activeQ] = {};
-      render();
-      saveData();
-    }
-
-    function addExtraSavings() {
-      const input = document.getElementById("extraAmount");
-      const val = parseFloat(input.value);
-      if (!val || val <= 0) return;
-      state.extraSavings = (state.extraSavings || 0) + val;
-      input.value = "";
-      render();
-      saveData();
-    }
-
-    function calcCommission() {
-      const val = parseFloat(document.getElementById("commInput").value) || 0;
-      document.getElementById("comm80").textContent = formatQ(val * 0.8);
-      document.getElementById("comm20").textContent = formatQ(val * 0.2);
-    }
-
-    function toggleWorkout(idx) {
-      if (!state.workouts) state.workouts = {};
-      state.workouts[idx] = !state.workouts[idx];
-      render();
-      saveData();
-    }
-
-    function resetWorkouts() {
-      state.workouts = {};
-      render();
-      saveData();
-    }
-
-    function render() {
-      const isQ1 = state.activeQ === "q1";
-      document.getElementById("btnQ1").className = `py-2.5 text-sm font-semibold rounded-lg transition ${isQ1 ? "bg-emerald-600 text-white" : "text-slate-400"}`;
-      document.getElementById("btnQ2").className = `py-2.5 text-sm font-semibold rounded-lg transition ${!isQ1 ? "bg-emerald-600 text-white" : "text-slate-400"}`;
-
-      document.getElementById("incomeDisplay").textContent = formatQ(state.income);
-
-      const currentChecks = state[state.activeQ] || {};
-      let paid = 0;
-      let totalAssigned = 0;
-      const container = document.getElementById("checklistContainer");
-      container.innerHTML = "";
-
-      state.items.forEach(item => {
-        const amt = Number(item.amount) || 0;
-        totalAssigned += amt;
-        const checked = !!currentChecks[item.id];
-        if (checked) paid += amt;
-
-        const row = document.createElement("div");
-        row.onclick = () => toggleItem(item.id);
-        row.className = `card rounded-xl p-3.5 flex items-center justify-between cursor-pointer transition active:scale-[0.99] ${checked ? "checked-row" : ""} ${item.isSavings ? "border-emerald-800/60" : ""}`;
-        row.innerHTML = `
-          <div class="flex items-center gap-3">
-            <div class="w-6 h-6 rounded-full flex items-center justify-center border ${checked ? "bg-emerald-500 border-emerald-500 text-slate-950 font-bold" : "border-slate-600"}">
-              ${checked ? "✓" : ""}
-            </div>
+        <!-- Interruptor Opcional de Metas -->
+        <div class="pt-3 border-t border-slate-800 space-y-3">
+          <div class="flex items-center justify-between">
             <div>
-              <p class="text-sm font-semibold text-white">${item.title}</p>
-              <p class="text-xs ${item.isSavings ? "text-emerald-400" : "text-slate-400"}">${item.desc || ""}</p>
+              <p class="text-xs font-bold uppercase text-sky-400">🎯 Sección de Metas (Opcional)</p>
+              <p class="text-[11px] text-slate-400">Actívalo si deseas llevar metas de ahorro</p>
             </div>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input id="cfgEnableGoals" type="checkbox" onchange="toggleGoalsConfigUI()" class="sr-only peer">
+              <div class="w-10 h-5 bg-slate-700 rounded-full peer peer-checked:bg-sky-500 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
+            </label>
           </div>
-          <span class="text-sm font-bold ${item.isSavings ? "text-emerald-400" : "text-slate-200"}">${formatQ(amt)}</span>
-        `;
-        container.appendChild(row);
-      });
 
-      const baseReference = state.income > 0 ? state.income : totalAssigned;
-      const pending = Math.max(0, baseReference - paid);
-      const pct = baseReference > 0 ? Math.min(100, Math.round((paid / baseReference) * 100)) : 0;
-
-      document.getElementById("paidTotal").textContent = formatQ(paid);
-      document.getElementById("pendingTotal").textContent = formatQ(pending);
-      document.getElementById("qPercent").textContent = pct + "%";
-      document.getElementById("qBar").style.width = pct + "%";
-
-      // Metas personalizadas
-      const saved = state.extraSavings || 0;
-      document.getElementById("goalsTotalBadge").textContent = formatQ(saved);
-
-      const t1 = Number(state.goal1Target) || 0;
-      const t2 = Number(state.goal2Target) || 0;
-
-      document.getElementById("goal1Label").textContent = state.goal1Name;
-      const g1Saved = t1 > 0 ? Math.min(t1, saved) : 0;
-      document.getElementById("brasilText").textContent = `Q${g1Saved.toLocaleString()} / Q${t1.toLocaleString()}`;
-      document.getElementById("brasilBar").style.width = (t1 > 0 ? Math.min(100, (g1Saved / t1) * 100) : 0) + "%";
-
-      document.getElementById("goal2Label").textContent = state.goal2Name;
-      const g2Saved = t2 > 0 ? Math.max(0, Math.min(t2, saved - t1)) : 0;
-      document.getElementById("suvText").textContent = `Q${g2Saved.toLocaleString()} / Q${t2.toLocaleString()}`;
-      document.getElementById("suvBar").style.width = (t2 > 0 ? Math.min(100, (g2Saved / t2) * 100) : 0) + "%";
-
-      // Workouts
-      const wContainer = document.getElementById("workoutDays");
-      wContainer.innerHTML = "";
-      DAYS.forEach((day, idx) => {
-        const done = !!(state.workouts && state.workouts[idx]);
-        const btn = document.createElement("button");
-        btn.onclick = () => toggleWorkout(idx);
-        btn.className = `py-2 rounded-xl text-xs font-bold border transition ${done ? "bg-emerald-600 border-emerald-500 text-white" : "bg-slate-900 border-slate-800 text-slate-400"}`;
-        btn.textContent = day;
-        wContainer.appendChild(btn);
-      });
-    }
-
-    loadData();
-    setInterval(loadData, 15000);
-  </script>
-</body>
-</html>
+          <div id="cfgGoalsBox" class="hidden space-y-2 bg-slate-900
