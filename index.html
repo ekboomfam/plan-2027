@@ -58,7 +58,14 @@
           <p id="availableBalance" class="text-3xl font-extrabold text-white mt-0.5">Q0.00</p>
           <p id="incomeBreakdown" class="text-xs text-slate-400 mt-1">Base: Q0.00 + Extra: Q0.00</p>
         </div>
-        <button onclick="resetQuincena()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">
+        <div class="flex flex-col gap-1.5 items-end">
+  <button onclick="cambiarSueldoRapido()" class="text-xs px-3 py-1.5 rounded-lg bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700">
+    ✏️ Cambiar Sueldo
+  </button>
+  <button onclick="resetQuincena()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">
+    Reiniciar Quincena
+  </button>
+</div>
           Reiniciar Quincena
         </button>
       </div>
