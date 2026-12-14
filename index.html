@@ -1,205 +1,243 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="dark">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Control Quincenal" />
-  <title>Control de Gastos e Ingresos</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    body { background-color: #0b1120; color: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    .card { background-color: #131c31; border: 1px solid #1e293b; }
-    .checked-row { opacity: 0.55; text-decoration: line-through; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Plan 2027">
+<meta name="theme-color" content="#090d16">
+<title>Plan 2027 | Presupuesto</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<style>
+:root{color-scheme:dark}
+body{background:#090d16;color:#f9fafb;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(100px + env(safe-area-inset-bottom,0px));-webkit-tap-highlight-color:transparent}
+button{color:inherit}
+button:active{transform:scale(.97)}button{cursor:pointer}.btn:hover{filter:brightness(1.15)}
+.card{background:#111827;border:1px solid #1f2937;border-radius:1.5rem;padding:1rem}
+.btn{padding:.65rem .75rem;border-radius:1rem;font-weight:700;font-size:.75rem}
+.inp{width:100%;background:#030712;border:1px solid #1f2937;border-radius:1rem;padding:.7rem 1rem;color:#fff;font-size:16px}
+</style>
 </head>
-<body class="min-h-screen pb-24">
-
-  <!-- ENCABEZADO -->
-  <header class="sticky top-0 z-20 bg-[#0b1120]/95 backdrop-blur border-b border-slate-800 px-4 py-3">
-    <div class="max-w-xl mx-auto flex items-center justify-between">
-      <div>
-        <div class="flex items-center gap-2">
-          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-          <span id="profileBadge" class="text-xs font-semibold tracking-wider text-emerald-400 uppercase">Flujo Quincenal</span>
-        </div>
-        <h1 class="text-lg font-bold text-white">Control de Gastos</h1>
-      </div>
-      <div class="flex items-center gap-2">
-        <button onclick="openSettings()" class="text-xs px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">
-          ⚙️ Editar
-        </button>
-        <button onclick="shareBlankLink()" class="text-xs px-2.5 py-1.5 rounded-lg bg-emerald-950 hover:bg-emerald-900 text-emerald-300 border border-emerald-800">
-          🔗 Compartir
-        </button>
-        <span id="syncStatus" class="text-xs px-2 py-1 rounded-full bg-slate-800 text-slate-300">...</span>
-      </div>
-    </div>
+<body>
+<div id="toast" class="hidden"></div>
+<div id="modal"></div>
+<div class="max-w-md md:max-w-4xl mx-auto min-h-screen">
+  <header class="sticky top-0 z-30 px-4 py-3 flex items-center justify-between border-b border-gray-800" style="background:rgba(9,13,22,.88);backdrop-filter:blur(16px)">
+    <h1 id="title" class="text-xl font-extrabold"></h1>
+    <select id="mon" class="bg-gray-900 border border-gray-700 text-xs font-semibold rounded-full px-3 py-2"></select>
   </header>
-
-  <main class="max-w-xl mx-auto px-4 pt-4 space-y-5">
-
-    <!-- SELECTOR DE QUINCENA -->
-    <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-900 border border-slate-800">
-      <button id="btnQ1" onclick="setQuincena('q1')" class="py-2.5 text-sm font-semibold rounded-lg transition bg-lavender-600 text-white">
-        Quincena 1 • Día 15
-      </button>
-      <button id="btnQ2" onclick="setQuincena('q2')" class="py-2.5 text-sm font-semibold rounded-lg transition text-slate-400">
-        Quincena 2 • Día 30
-      </button>
-    </div>
-
-    <!-- RESUMEN DE FLUJO QUINCENAL -->
-    <section class="card rounded-2xl p-4 space-y-4">
-      <div class="flex justify-between items-start">
-        <div>
-          <p class="text-xs text-slate-400">Saldo Disponible Real</p>
-          <p id="availableBalance" class="text-3xl font-extrabold text-white mt-0.5">Q0.00</p>
-          <p id="incomeBreakdown" class="text-xs text-slate-400 mt-1">Base: Q0.00 + Extra: Q0.00</p>
-        </div>
-        <div class="flex flex-col gap-1.5 items-end">
-  <button onclick="cambiarSueldoRapido()" class="text-xs px-3 py-1.5 rounded-lg bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700">
-    ✏️ Cambiar Sueldo
-  </button>
-  <button onclick="resetQuincena()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">
-    Reiniciar Quincena
-  </button>
+  <main id="app" class="px-4 pt-4 grid grid-cols-1 md:grid-cols-2 gap-3 items-start"></main>
 </div>
-          Reiniciar Quincena
-        </button>
-      </div>
+<nav id="nav" class="fixed bottom-0 inset-x-0 z-40 grid grid-cols-5 h-16 border-t border-gray-800" style="background:rgba(17,24,39,.92);backdrop-filter:blur(18px);padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:content-box"></nav>
 
-      <div class="grid grid-cols-2 gap-3">
-        <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800">
-          <p class="text-xs text-slate-400">Ingresos Totales</p>
-          <p id="totalIncomeDisplay" class="text-lg font-bold text-emerald-400 mt-0.5">Q0.00</p>
-        </div>
-        <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800">
-          <p class="text-xs text-slate-400">Total Gastado / Cubierto</p>
-          <p id="totalSpentDisplay" class="text-lg font-bold text-rose-400 mt-0.5">Q0.00</p>
-        </div>
-      </div>
+<script>
+const KEY='plan_2027_v2',$=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const sum=l=>l.reduce((t,x)=>t+(+x.amt||0),0);
+const ds=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>ds(new Date());
+const P={d:'Diario',w:'Semanal',q:'Quincenal',m:'Mensual'};
+const MN=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const TABS=[['q','✅','Quincena'],['g','💸','Gastos'],['m','🎯','Metas'],['c','％','Comisión'],['s','⚙️','Ajustes']];
+const TITLES={q:'Control quincenal',g:'Gastos',m:'Metas',c:'Comisiones',s:'Ajustes'};
 
-      <!-- BARRA DE USO DE INGRESOS -->
-      <div>
-        <div class="flex justify-between text-xs text-slate-400 mb-1">
-          <span>Porcentaje utilizado del ingreso</span>
-          <span id="qPercent">0%</span>
-        </div>
-        <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
-          <div id="qBar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
-        </div>
-      </div>
-    </section>
+const DEF_ITEMS=()=>[['Ahorro (cuenta separada / CDP)',1750,'g1'],['Aporte en casa',600],['Supermercado',300],['Gimnasio',125],['Servicios básicos',150],['Gasolina y parqueos',125],['Salidas y comidas fuera',125],['Fondo mantenimiento carro',117.5]].map(([name,amt,goal])=>({id:uid(),name,amt,goal:goal||'',done:false}));
+const def=()=>({tab:'q',month:'2027-01',q:'q1',cur:{sym:'Q',after:false},cats:['Comida','Transporte','Salidas','Servicios','Casa','Otros'],months:{},movs:[],limits:[],caps:{},goals:[{id:'g1',name:'Viaje a Brasil',emoji:'✈️',target:11500,saved:0},{id:'g2',name:'Camioneta 2015',emoji:'🚙',target:72000,saved:0}],gym:{target:4,days:0},comm:{pct:80,goal:'g1',items:[]}});
 
-    <!-- INGRESOS EXTRA DE LA QUINCENA -->
-    <section class="card rounded-2xl p-4 space-y-3">
-      <div class="flex justify-between items-center">
-        <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-400">+ Ingresos Extra (Comisiones / Otros)</h2>
-        <span id="extraIncomeBadge" class="text-xs font-bold text-emerald-400">Q0.00</span>
-      </div>
-      <div class="flex gap-2">
-        <input id="extraIncDesc" type="text" placeholder="Concepto (ej. Comisión)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500" />
-        <input id="extraIncAmt" type="number" step="0.01" placeholder="Monto (Q)" class="w-28 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500" />
-        <button onclick="addExtraIncome()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl whitespace-nowrap">
-          +
-        </button>
-      </div>
-      <div id="extraIncomeList" class="space-y-1.5"></div>
-    </section>
+function load(){
+  try{const s=JSON.parse(localStorage.getItem(KEY));if(s)return{...def(),...s}}catch(e){}
+  const n=def();
+  try{const o=JSON.parse(localStorage.getItem('plan_2027_gt_v1'));if(o){const b=o.goals?.boosters||{};
+    n.goals[0].saved=o.goals?.brasilSaved||0;
+    n.goals[1].saved=(o.goals?.carroSaved||0)+(b.mazda?18500:0)+(b.bono14?6585:0)+(b.aguinaldo?6585:0);
+    n.gym.days=o.gymDays||0;
+    n.comm.items=(o.commissions||[]).map(c=>({id:uid(),date:c.date,total:c.total,saved:c.saved80,free:c.free20,goal:c.dest==='brasil'?'g1':'g2'}))}}catch(e){}
+  return n;
+}
+let S=load();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
-    <!-- CHECKLIST DE GASTOS FIJOS -->
-    <section class="space-y-2.5">
-      <div class="flex justify-between items-center px-1">
-        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">Pagos Fijos de la Quincena</h2>
-        <button onclick="openSettings()" class="text-xs text-emerald-400 hover:underline">Editar lista / Metas</button>
-      </div>
-      <div id="checklistContainer" class="space-y-2.5"></div>
-    </section>
+function fmt(n){n=Number(n)||0;const s=Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),{sym,after}=S.cur;return(n<0?'-':'')+(after?s+' '+sym:sym+s)}
+const allLimits=()=>[...S.limits,...Object.entries(S.caps).map(([cat,c])=>({id:'cap_'+cat,cat,...c}))];
+const gName=id=>S.goals.find(g=>g.id===id)?.name||'';
+const catOpts=()=>[['','Sin categoría'],...S.cats.map(c=>[c,c])];
+const bar=(p,c)=>`<div class="h-2.5 bg-gray-800 rounded-full overflow-hidden"><div class="h-full ${c} rounded-full" style="width:${Math.min(100,Math.max(0,p))}%"></div></div>`;
 
-    <!-- REGISTRO DE GASTOS VARIABLES / DIARIOS -->
-    <section class="card rounded-2xl p-4 space-y-3">
-      <div class="flex justify-between items-center">
-        <h2 class="text-xs font-bold uppercase tracking-wider text-amber-400">- Gastos Variables / Diarios</h2>
-        <span id="varExpenseBadge" class="text-xs font-bold text-amber-400">Q0.00</span>
-      </div>
-      <div class="flex gap-2">
-        <input id="varExpDesc" type="text" placeholder="¿En qué gastaste? (ej. Café, Farmacia)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500" />
-        <input id="varExpAmt" type="number" step="0.01" placeholder="Monto (Q)" class="w-28 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500" />
-        <button onclick="addVarExpense()" class="px-3.5 py-2 bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold rounded-xl whitespace-nowrap">
-          +
-        </button>
-      </div>
-      <div id="varExpenseList" class="space-y-1.5"></div>
-    </section>
+/* ---------- Periodos y cálculo ---------- */
+function range(p,d){
+  const[y,m,da]=d.split('-').map(Number),ym=y+'-'+String(m).padStart(2,'0')+'-';
+  if(p==='d')return[d,d];
+  if(p==='w'){const off=(new Date(y,m-1,da).getDay()+6)%7;return[ds(new Date(y,m-1,da-off)),ds(new Date(y,m-1,da-off+6))]}
+  if(p==='q')return da<=15?[ym+'01',ym+'15']:[ym+'16',ym+'31'];
+  return[ym+'01',ym+'31'];
+}
+const spent=(a,b,cat,ex)=>sum(S.movs.filter(m=>m.type==='g'&&m.date>=a&&m.date<=b&&(!cat||m.cat===cat)&&m.id!==ex));
+const qRange=()=>S.q==='q1'?[S.month+'-01',S.month+'-15']:[S.month+'-16',S.month+'-31'];
+function Q(){const m=S.months[S.month]??={};return m[S.q]??={income:3292.5,items:DEF_ITEMS()}}
+function stats(){const q=Q(),[a,b]=qRange(),r=S.movs.filter(m=>m.date>=a&&m.date<=b),inc=sum(r.filter(m=>m.type==='i')),exp=sum(r.filter(m=>m.type==='g'));return{q,r,inc,exp,bal:q.income+inc-exp,plan:sum(q.items)}}
 
-    <!-- SECCIÓN OPCIONAL DE METAS DE AHORRO -->
-    <section id="goalsSection" class="card rounded-2xl p-4 space-y-4 hidden">
-      <div class="flex justify-between items-center">
-        <div>
-          <h2 class="text-xs font-bold uppercase tracking-wider text-sky-400">🎯 Metas de Ahorro</h2>
-          <p class="text-[11px] text-slate-400">Ahorro acumulado total</p>
-        </div>
-        <span id="goalsTotalBadge" class="text-base font-extrabold text-sky-400">Q0.00</span>
-      </div>
+/* ---------- Modales, formularios y avisos ---------- */
+function modal(h){$('modal').innerHTML=`<div class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75" onclick="if(event.target===this)closeM()"><div class="bg-gray-900 border border-gray-800 rounded-t-3xl sm:rounded-3xl w-full max-w-md p-5 pb-8 max-h-[90vh] overflow-y-auto">${h}</div></div>`}
+const closeM=()=>{$('modal').innerHTML=''};
+let AK;
+function ask(t,d,cb,y='Confirmar'){AK=cb;modal(`<h3 class="font-bold text-lg text-center">${esc(t)}</h3><p class="text-sm text-gray-400 text-center my-3 whitespace-pre-line">${esc(d)}</p><div class="grid grid-cols-2 gap-2"><button onclick="closeM()" class="btn bg-gray-800">Cancelar</button><button onclick="closeM();AK()" class="btn bg-violet-600 text-white">${esc(y)}</button></div>`)}
+let FM;
+function form(title,fields,save,del){
+  FM={fields,save,del};
+  modal(`<h3 class="font-bold text-lg mb-2">${esc(title)}</h3>`+fields.map(f=>`<label class="block text-xs text-gray-400 mt-3 mb-1">${esc(f.l)}</label>`+(f.o?`<select id="f_${f.k}" class="inp">${f.o.map(o=>{const[v,t]=Array.isArray(o)?o:[o,o];return`<option value="${esc(v)}" ${v==f.v?'selected':''}>${esc(t)}</option>`}).join('')}</select>`:`<input id="f_${f.k}" type="${f.t||'text'}" ${f.t==='number'?'step="any" inputmode="decimal"':''} value="${esc(f.v??'')}" class="inp">`)).join('')+`<div class="flex gap-2 mt-5">${del?`<button onclick="formDel()" class="btn bg-red-600/20 text-red-400 w-1/3">Eliminar</button>`:''}<button onclick="formSave()" class="btn bg-violet-600 text-white flex-1">Guardar</button></div>`);
+}
+function formSave(){const v={};for(const f of FM.fields){let x=$('f_'+f.k).value;if(f.t==='number')x=parseFloat(x);v[f.k]=x}FM.save(v)}
+function formDel(){const d=FM.del;ask('¿Eliminar?','Esta acción no se puede deshacer.',d,'Eliminar')}
+let TT;
+function toast(t,m,k){
+  const e=$('toast');
+  e.innerHTML=`<b class="block text-sm">${esc(t)}</b><span class="text-xs text-gray-300">${esc(m||'')}</span>`;
+  e.className=`fixed top-4 left-1/2 -translate-x-1/2 z-[60] w-[92%] max-w-md rounded-2xl px-4 py-3 border ${k==='warn'?'bg-amber-900/95 border-amber-500':'bg-gray-900/95 border-violet-500/40'}`;
+  clearTimeout(TT);TT=setTimeout(()=>e.className='hidden',3200);
+  if(k==='warn'&&window.Notification&&Notification.permission==='granted')try{new Notification(t,{body:m||''})}catch(x){}
+}
+function notif(){if(!window.Notification)return toast('No disponible','Instala la app en la pantalla de inicio','warn');Notification.requestPermission().then(p=>toast(p==='granted'?'Avisos activados':'Permiso denegado'))}
 
-      <div id="goalsListContainer" class="space-y-3"></div>
+/* ---------- Límites ---------- */
+function checkLimits(m,cb){
+  const over=[],warn=[];
+  if(m.type==='g')allLimits().forEach(l=>{
+    if(l.cat&&l.cat!==m.cat)return;
+    const[a,b]=range(l.p,m.date),t=spent(a,b,l.cat,m.id)+m.amt,pct=t/l.amt*100,lab=P[l.p]+' · '+(l.cat||'General');
+    if(t>l.amt)over.push(`${lab}: ${fmt(t)} de ${fmt(l.amt)}`);
+    else if(pct>=l.warn)warn.push(`${lab}: ${Math.round(pct)}%`);
+  });
+  if(over.length)ask('⚠️ Superas tu límite',over.join('\n')+'\n\n¿Registrar de todos modos?',cb,'Registrar');
+  else{cb();if(warn.length)toast('Cerca del límite',warn.join(' • '),'warn')}
+}
+function limBars(){
+  const L=allLimits();if(!L.length)return`<button onclick="go('s')" class="card w-full text-xs text-gray-400 text-left">Aún no tienes límites. Configúralos en Ajustes →</button>`;
+  const d=today();
+  return`<div class="card space-y-3"><p class="text-xs font-bold uppercase tracking-wider text-gray-400">Límites vigentes</p>`+L.map(l=>{const[a,b]=range(l.p,d),t=spent(a,b,l.cat),p=t/l.amt*100,c=p>=100?'red':p>=l.warn?'amber':'emerald';return`<div><div class="flex justify-between text-xs mb-1"><span>${P[l.p]} · ${esc(l.cat||'General')}</span><span class="text-${c}-400">${fmt(t)} / ${fmt(l.amt)}</span></div>${bar(p,'bg-'+c+'-500')}</div>`}).join('')+`</div>`;
+}
 
-      <div class="pt-2 border-t border-slate-800 flex gap-2">
-        <input id="goalAddAmt" type="number" step="0.01" placeholder="Sumar o restar ahorro (ej. 500 o -200)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500" />
-        <button onclick="adjustGoalSavings()" class="px-3.5 py-2 bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold rounded-xl whitespace-nowrap">
-          Aplicar
-        </button>
-      </div>
-    </section>
+/* ---------- Vistas ---------- */
+const seg=()=>`<div class="md:col-span-2 grid grid-cols-2 gap-1 bg-gray-900 p-1 rounded-2xl border border-gray-800">${[['q1','Quincena 1 · 1-15'],['q2','Quincena 2 · 16-fin']].map(([k,t])=>`<button onclick="S.q='${k}';save();render()" class="btn ${S.q===k?'bg-violet-600 text-white':'text-gray-400'}">${t}</button>`).join('')}</div>`;
+function summ(){
+  const s=stats(),tot=s.q.income+s.inc,p=tot?s.exp/tot*100:0;
+  return`<div class="card"><div class="flex justify-between items-start"><button onclick="editIncome()" class="text-left"><p class="text-xs text-gray-400">Monto inicial ✏️</p><p class="text-xl font-extrabold">${fmt(s.q.income)}</p></button><div class="text-right"><p class="text-xs text-gray-400">Saldo disponible</p><p class="text-2xl font-extrabold ${s.bal<0?'text-red-400':'text-emerald-400'}">${fmt(s.bal)}</p></div></div><div class="my-3">${bar(p,p>=100?'bg-red-500':p>=80?'bg-amber-400':'bg-violet-500')}</div><div class="grid grid-cols-3 gap-2 text-center text-[11px] text-gray-400"><div>Ingresos<br><b class="text-gray-100">+${fmt(s.inc)}</b></div><div>Gastado<br><b class="text-gray-100">−${fmt(s.exp)}</b></div><div>Presupuestado<br><b class="text-gray-100">${fmt(s.plan)}</b></div></div></div>`;
+}
+function vQ(){
+  return seg()+summ()+`<div class="md:col-span-2 flex justify-between items-center"><h2 class="text-xs font-bold uppercase tracking-wider text-gray-400">Presupuesto planeado</h2><button onclick="editItem()" class="btn bg-violet-500/15 text-violet-300">+ Partida</button></div>`
+  +Q().items.map(i=>`<div class="card !p-3 flex items-center gap-3 ${i.done?'opacity-60':''}"><button onclick="tgl('${i.id}')" class="w-7 h-7 shrink-0 rounded-full border-2 ${i.done?'bg-violet-500 border-violet-500':'border-gray-600'}">${i.done?'✓':''}</button><button onclick="editItem('${i.id}')" class="flex-1 min-w-0 text-left"><p class="text-sm font-semibold truncate ${i.done?'line-through':''}">${esc(i.name)}</p>${i.goal&&gName(i.goal)?`<p class="text-[11px] text-violet-400">→ ${esc(gName(i.goal))}</p>`:''}</button><b class="text-sm">${fmt(i.amt)}</b><button onclick="delItem('${i.id}')" class="text-gray-500 hover:text-red-400 px-1" aria-label="Eliminar">🗑</button></div>`).join('')
+  +`<button onclick="resetQ()" class="btn w-full md:col-span-2 bg-gray-900 border border-gray-800 text-gray-300">Reiniciar checks de esta quincena</button>`;
+}
+function vG(){
+  const s=stats();
+  return seg()+summ()+limBars()+`<h2 class="md:col-span-2 text-xs font-bold uppercase tracking-wider text-gray-400">Movimientos</h2>`
+  +(s.r.length?[...s.r].sort((a,b)=>b.date.localeCompare(a.date)).map(m=>`<div class="card !p-3 flex items-center gap-3"><button onclick="editMov('${m.id}')" class="flex-1 min-w-0 text-left"><div class="min-w-0"><p class="text-sm font-semibold truncate">${esc(m.name)}</p><p class="text-[11px] text-gray-400">${m.date} · ${esc(m.cat||'Sin categoría')}</p></div></button><b class="shrink-0 ${m.type==='i'?'text-emerald-400':'text-gray-100'}">${m.type==='i'?'+':'−'}${fmt(m.amt)}</b><button onclick="delMov('${m.id}')" class="text-gray-500 hover:text-red-400 px-1" aria-label="Eliminar">🗑</button></div>`).join(''):`<p class="md:col-span-2 text-center text-xs text-gray-500 py-6">Sin movimientos en esta quincena.</p>`)
+  +`<button onclick="editMov()" class="fixed right-5 z-40 w-14 h-14 rounded-full bg-violet-600 text-white text-3xl shadow-xl" style="bottom:calc(88px + env(safe-area-inset-bottom,0px))">+</button>`;
+}
+function vM(){
+  const tot=S.goals.reduce((t,g)=>t+g.saved,0),g=S.gym;
+  return`<div class="card"><p class="text-xs text-gray-400">Ahorro total en metas</p><p class="text-2xl font-extrabold">${fmt(tot)}</p></div>`
+  +S.goals.map(x=>{const p=x.target?x.saved/x.target*100:0;return`<div class="card space-y-3"><div class="flex justify-between items-start"><button onclick="editGoal('${x.id}')" class="text-left"><p class="text-base font-bold">${esc(x.emoji)} ${esc(x.name)} ✏️</p><p class="text-[11px] text-gray-400">Meta: ${fmt(x.target)}</p></button><b class="text-violet-400">${Math.round(p)}%</b></div>${bar(p,'bg-violet-500')}<div class="flex justify-between text-xs"><b>${fmt(x.saved)}</b><span class="text-gray-400">Faltan ${fmt(Math.max(0,x.target-x.saved))}</span></div><div class="grid grid-cols-2 gap-2"><button onclick="contrib('${x.id}',1)" class="btn bg-violet-500/15 text-violet-300">+ Aporte</button><button onclick="contrib('${x.id}',-1)" class="btn bg-gray-800">− Restar</button></div></div>`}).join('')
+  +`<button onclick="editGoal()" class="btn w-full bg-gray-900 border border-gray-800">+ Nueva meta</button>`
+  +`<div class="card"><div class="flex justify-between items-center mb-3"><button onclick="editGym()" class="text-left"><p class="text-sm font-bold">🏋️ Entrenamientos semanales ✏️</p><p class="text-[11px] text-gray-400">Meta: ${g.target} por semana</p></button><b class="text-purple-400">${g.days}/${g.target}</b></div><div class="flex flex-wrap gap-2">${Array.from({length:g.target},(_,i)=>`<button onclick="gymDay(${i+1})" class="btn flex-1 border ${i<g.days?'bg-purple-600/30 border-purple-400':'border-gray-800 text-gray-500'}">Día ${i+1}</button>`).join('')}</div><button onclick="S.gym.days=0;save();render()" class="btn w-full mt-2 bg-gray-800">Reiniciar semana</button></div>`;
+}
+function vC(){
+  const c=S.comm;
+  return`<div class="card space-y-3"><div class="flex justify-between items-center"><h2 class="font-bold">Regla ${c.pct} / ${100-c.pct}</h2><button onclick="editPct()" class="btn bg-gray-800">✏️ Cambiar %</button></div><input id="ca" type="number" step="any" inputmode="decimal" placeholder="Comisión recibida" oninput="cc()" class="inp"><div class="grid grid-cols-2 gap-2"><div class="rounded-2xl bg-violet-950/40 border border-violet-500/30 p-3"><p class="text-[11px] text-violet-300">${c.pct}% a meta</p><b id="c1">${fmt(0)}</b></div><div class="rounded-2xl bg-amber-950/30 border border-amber-500/30 p-3"><p class="text-[11px] text-amber-300">${100-c.pct}% libre</p><b id="c2">${fmt(0)}</b></div></div><select id="cd" class="inp">${S.goals.map(g=>`<option value="${g.id}" ${g.id===c.goal?'selected':''}>${esc(g.emoji+' '+g.name)}</option>`).join('')}</select><button onclick="regC()" class="btn w-full bg-violet-600 text-white">Registrar y sumar a la meta</button></div>`
+  +c.items.map(x=>`<button onclick="delC('${x.id}')" class="card !p-3 w-full flex justify-between text-left"><div><p class="text-xs font-bold">Comisión ${fmt(x.total)} <span class="text-gray-500 font-normal">${esc(x.date)}</span></p><p class="text-[11px] text-gray-400">${esc(gName(x.goal)||'—')} · libre ${fmt(x.free)}</p></div><b class="text-violet-400">+${fmt(x.saved)}</b></button>`).join('');
+}
+function vS(){
+  return`<div class="card space-y-3"><h2 class="font-bold">Moneda</h2><div class="flex flex-wrap gap-2">${['Q','$','€','R$','£','¥','MX$'].map(s=>`<button onclick="setCur('${s}')" class="btn border ${S.cur.sym===s?'bg-violet-600 border-violet-500 text-white':'border-gray-700'}">${s}</button>`).join('')}<button onclick="customCur()" class="btn border border-gray-700">Otra…</button></div><p class="text-[11px] text-gray-400">Solo cambia el símbolo; no convierte los montos.</p></div>`
+  +`<div class="card space-y-2"><div class="flex justify-between items-center"><h2 class="font-bold">Límites de gasto</h2><button onclick="editLimit()" class="btn bg-violet-500/15 text-violet-300">+ Límite</button></div>`+(S.limits.map(l=>`<button onclick="editLimit('${l.id}')" class="w-full flex justify-between text-left text-sm p-2 rounded-xl bg-gray-950"><span>${P[l.p]} · ${esc(l.cat||'General')}</span><b>${fmt(l.amt)} <span class="text-gray-500 font-normal text-xs">(aviso ${l.warn}%)</span></b></button>`).join('')||'<p class="text-xs text-gray-500">Sin límites.</p>')+`<button onclick="notif()" class="btn w-full bg-gray-800">🔔 Activar avisos del sistema</button></div>`
+  +`<div class="card space-y-2"><div class="flex justify-between items-center"><h2 class="font-bold">Categorías</h2><button onclick="editCat()" class="btn bg-violet-500/15 text-violet-300">+ Nueva</button></div><div class="space-y-2">${S.cats.map((c,i)=>{const k=S.caps[c];return`<div class="flex items-center gap-2 p-2 rounded-xl bg-gray-950"><button onclick="editCat(${i})" class="flex-1 text-left min-w-0"><p class="text-sm font-semibold truncate">${esc(c)} ✏️</p><p class="text-[11px] text-gray-400">${k?'Tope '+P[k.p].toLowerCase()+': '+fmt(k.amt)+' (aviso '+k.warn+'%)':'Sin tope'}</p></button><button onclick="delCat(${i})" class="text-gray-500 hover:text-red-400 px-1" aria-label="Eliminar">🗑</button></div>`}).join('')}</div></div>`
+  +`<div class="card space-y-2"><h2 class="font-bold">Respaldo</h2><div class="grid grid-cols-2 gap-2"><button onclick="exp()" class="btn bg-gray-800">⬇️ Exportar</button><label class="btn bg-gray-800 text-center cursor-pointer">⬆️ Importar<input type="file" accept=".json" class="hidden" onchange="imp(this)"></label></div><button onclick="wipe()" class="btn w-full bg-red-600/20 text-red-400">Borrar todo</button></div>`;
+}
 
-    <!-- EJERCICIO SEMANAL -->
-    <section class="card rounded-2xl p-4 space-y-3">
-      <div class="flex justify-between items-center">
-        <h2 class="text-sm font-bold text-white">💪 Entrenamientos de la Semana</h2>
-        <button onclick="resetWorkouts()" class="text-xs text-slate-400 hover:text-white">Reiniciar</button>
-      </div>
-      <div id="workoutDays" class="grid grid-cols-7 gap-1.5 text-center"></div>
-    </section>
+/* ---------- Acciones: quincena ---------- */
+function applyGoal(i,s){const g=S.goals.find(x=>x.id===i.goal);if(g)g.saved=Math.max(0,g.saved+s*i.amt)}
+function tgl(id){const i=Q().items.find(x=>x.id===id);i.done=!i.done;applyGoal(i,i.done?1:-1);save();render();if(i.goal&&gName(i.goal))toast(i.done?'Ahorro sumado':'Ahorro revertido',fmt(i.amt)+' · '+gName(i.goal))}
+function resetQ(){ask('¿Reiniciar quincena?','Se desmarcan las partidas y se revierten los aportes a metas.',()=>{Q().items.forEach(i=>{if(i.done){applyGoal(i,-1);i.done=false}});save();render()},'Reiniciar')}
+function editIncome(){form('Monto inicial de la quincena',[{k:'v',l:'Monto ('+S.cur.sym+')',t:'number',v:Q().income}],v=>{if(isNaN(v.v)||v.v<0)return toast('Monto inválido','','warn');Q().income=v.v;save();closeM();render()})}
+function editItem(id){
+  const q=Q(),i=id?q.items.find(x=>x.id===id):null;
+  form(i?'Editar partida':'Nueva partida',[{k:'name',l:'Nombre',v:i?.name},{k:'amt',l:'Monto',t:'number',v:i?.amt},{k:'goal',l:'Al marcar, sumar a la meta',o:[['','Ninguna'],...S.goals.map(g=>[g.id,g.name])],v:i?.goal||''}],
+  v=>{if(!v.name.trim()||isNaN(v.amt)||v.amt<0)return toast('Datos incompletos','Nombre y monto','warn');
+    if(i){if(i.done)applyGoal(i,-1);Object.assign(i,v);if(i.done)applyGoal(i,1)}else q.items.push({id:uid(),...v,done:false});
+    save();closeM();render()},
+  i&&(()=>{if(i.done)applyGoal(i,-1);q.items=q.items.filter(x=>x!==i);save();render()}));
+}
 
-  </main>
+function delItem(id){const q=Q(),i=q.items.find(x=>x.id===id);ask('¿Eliminar partida?',i.name,()=>{if(i.done)applyGoal(i,-1);q.items=q.items.filter(x=>x!==i);save();render()},'Eliminar')}
+function delMov(id){const m=S.movs.find(x=>x.id===id);ask('¿Eliminar movimiento?',m.name+' · '+fmt(m.amt),()=>{S.movs=S.movs.filter(x=>x!==m);save();render()},'Eliminar')}
+/* ---------- Acciones: movimientos ---------- */
+function editMov(id){
+  const m=id?S.movs.find(x=>x.id===id):null,[a,b]=qRange(),t=today();
+  form(m?'Editar movimiento':'Nuevo movimiento',[{k:'name',l:'Concepto',v:m?.name},{k:'amt',l:'Monto',t:'number',v:m?.amt},{k:'type',l:'Tipo',o:[['g','Gasto'],['i','Ingreso']],v:m?.type||'g'},{k:'cat',l:'Categoría',o:catOpts(),v:m?.cat||''},{k:'date',l:'Fecha',t:'date',v:m?.date||(t>=a&&t<=b?t:a)}],
+  v=>{if(!v.name.trim()||!(v.amt>0)||!v.date)return toast('Datos incompletos','Concepto, monto y fecha','warn');
+    const n={id:m?.id||uid(),...v};
+    checkLimits(n,()=>{m?Object.assign(m,n):S.movs.push(n);save();closeM();render()})},
+  m&&(()=>{S.movs=S.movs.filter(x=>x!==m);save();render()}));
+}
 
-  <!-- MODAL CONFIGURACIÓN / EDICIÓN -->
-  <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm overflow-y-auto p-4">
-    <div class="max-w-lg mx-auto card rounded-2xl p-5 space-y-4 my-6">
-      <div class="flex justify-between items-center border-b border-slate-800 pb-3">
-        <h3 class="text-base font-bold text-white">⚙️ Personalizar Mi Presupuesto</h3>
-        <button onclick="closeSettings()" class="text-slate-400 hover:text-white text-lg">✕</button>
-      </div>
+/* ---------- Acciones: metas y gimnasio ---------- */
+function contrib(id,s){const g=S.goals.find(x=>x.id===id);form((s>0?'Aporte a ':'Restar de ')+g.name,[{k:'v',l:'Monto',t:'number'}],v=>{if(!(v.v>0))return toast('Monto inválido','','warn');g.saved=Math.max(0,g.saved+s*v.v);save();closeM();render()})}
+function editGoal(id){
+  const g=id?S.goals.find(x=>x.id===id):null;
+  form(g?'Editar meta':'Nueva meta',[{k:'emoji',l:'Emoji',v:g?.emoji||'🎯'},{k:'name',l:'Nombre',v:g?.name},{k:'target',l:'Monto objetivo',t:'number',v:g?.target},{k:'saved',l:'Ahorrado',t:'number',v:g?.saved||0}],
+  v=>{if(!v.name.trim()||isNaN(v.target)||isNaN(v.saved))return toast('Datos incompletos','','warn');g?Object.assign(g,v):S.goals.push({id:uid(),...v});save();closeM();render()},
+  g&&(()=>{S.goals=S.goals.filter(x=>x!==g);save();render()}));
+}
+function editGym(){form('Meta semanal de entrenamiento',[{k:'v',l:'Días por semana',t:'number',v:S.gym.target}],v=>{if(!(v.v>=1&&v.v<=7))return toast('Valor inválido','Entre 1 y 7','warn');S.gym.target=Math.round(v.v);S.gym.days=Math.min(S.gym.days,S.gym.target);save();closeM();render()})}
+function gymDay(n){S.gym.days=S.gym.days===n?n-1:n;save();render()}
 
-      <div class="space-y-4">
-        <!-- Sueldo Base -->
-        <div>
-          <label class="text-xs text-slate-400">Tu Sueldo Base Quincenal (Q)</label>
-          <input id="cfgIncome" type="number" step="0.01" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
-        </div>
+/* ---------- Acciones: comisiones ---------- */
+function cc(){const v=parseFloat($('ca').value)||0;$('c1').textContent=fmt(v*S.comm.pct/100);$('c2').textContent=fmt(v*(100-S.comm.pct)/100)}
+function regC(){
+  const v=parseFloat($('ca').value);if(!(v>0))return toast('Ingresa un monto','Cuánto recibiste de comisión','warn');
+  const sv=+(v*S.comm.pct/100).toFixed(2),gid=$('cd').value,g=S.goals.find(x=>x.id===gid);
+  if(g)g.saved+=sv;S.comm.goal=gid;
+  S.comm.items.unshift({id:uid(),date:today(),total:v,saved:sv,free:+(v-sv).toFixed(2),goal:gid});
+  save();render();toast('Comisión registrada','+'+fmt(sv)+' a '+(g?g.name:'—'));
+}
+function delC(id){const x=S.comm.items.find(i=>i.id===id);ask('¿Eliminar comisión?','Se restarán '+fmt(x.saved)+' de la meta.',()=>{const g=S.goals.find(y=>y.id===x.goal);if(g)g.saved=Math.max(0,g.saved-x.saved);S.comm.items=S.comm.items.filter(i=>i!==x);save();render()},'Eliminar')}
+function editPct(){form('Porcentaje para metas',[{k:'v',l:'% a metas (0-100)',t:'number',v:S.comm.pct}],v=>{if(isNaN(v.v)||v.v<0||v.v>100)return toast('Valor inválido','','warn');S.comm.pct=v.v;save();closeM();render()})}
 
-        <!-- Pagos Fijos -->
-        <div class="pt-2 border-t border-slate-800">
-          <div class="flex justify-between items-center mb-2">
-            <label class="text-xs font-bold uppercase text-slate-400">Pagos Fijos Quincenales</label>
-            <button onclick="addConfigRow()" class="text-xs text-emerald-400 hover:underline">+ Agregar rubro</button>
-          </div>
-          <div id="cfgItemsList" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
-        </div>
+/* ---------- Acciones: ajustes ---------- */
+function setCur(s){S.cur.sym=s;save();render()}
+function customCur(){form('Moneda personalizada',[{k:'sym',l:'Símbolo o código (ej. CRC, ₡, COP)',v:S.cur.sym},{k:'after',l:'Posición',o:[['0','Antes del número'],['1','Después del número']],v:S.cur.after?'1':'0'}],v=>{if(!v.sym.trim())return toast('Escribe un símbolo','','warn');S.cur={sym:v.sym.trim(),after:v.after==='1'};save();closeM();render()})}
+function editLimit(id){
+  const l=id?S.limits.find(x=>x.id===id):null;
+  form(l?'Editar límite':'Nuevo límite',[{k:'p',l:'Periodo',o:[['d','Diario'],['w','Semanal'],['q','Quincenal'],['m','Mensual']],v:l?.p||'d'},{k:'cat',l:'Categoría',o:[['','General (todos los gastos)'],...S.cats.map(c=>[c,c])],v:l?.cat||''},{k:'amt',l:'Monto límite',t:'number',v:l?.amt},{k:'warn',l:'Avisar al llegar a (%)',t:'number',v:l?.warn||80}],
+  v=>{if(!(v.amt>0)||!(v.warn>0&&v.warn<=100))return toast('Datos inválidos','Monto mayor a 0 y aviso entre 1 y 100','warn');l?Object.assign(l,v):S.limits.push({id:uid(),...v});save();closeM();render()},
+  l&&(()=>{S.limits=S.limits.filter(x=>x!==l);save();render()}));
+}
+function editCat(i){
+  const o=i!==undefined?S.cats[i]:null,k=o?S.caps[o]:null;
+  form(o?'Editar categoría':'Nueva categoría',[{k:'n',l:'Nombre',v:o||''},{k:'amt',l:'Tope de gasto (vacío = sin tope)',t:'number',v:k?.amt},{k:'p',l:'Periodo del tope',o:[['d','Diario'],['w','Semanal'],['q','Quincenal'],['m','Mensual']],v:k?.p||'q'},{k:'warn',l:'Avisar al llegar a (%)',t:'number',v:k?.warn||80}],
+  v=>{const n=v.n.trim();if(!n||(S.cats.includes(n)&&n!==o))return toast('Nombre inválido','Vacío o repetido','warn');
+    if((!isNaN(v.amt)&&v.amt<=0)||!(v.warn>0&&v.warn<=100))return toast('Datos inválidos','Tope mayor a 0 y aviso entre 1 y 100','warn');
+    if(o){S.cats[i]=n;delete S.caps[o];S.movs.forEach(m=>{if(m.cat===o)m.cat=n});S.limits.forEach(l=>{if(l.cat===o)l.cat=n})}else S.cats.push(n);
+    if(!isNaN(v.amt))S.caps[n]={p:v.p,amt:v.amt,warn:v.warn};
+    save();closeM();render()},
+  o&&(()=>delCat(i,1)));
+}
+function delCat(i,now){const o=S.cats[i],run=()=>{S.cats.splice(i,1);delete S.caps[o];S.movs.forEach(m=>{if(m.cat===o)m.cat=''});S.limits=S.limits.filter(l=>l.cat!==o);save();render()};now?run():ask('¿Eliminar categoría?','Sus movimientos quedarán sin categoría y se quitará su tope.',run,'Eliminar')}
+function exp(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));a.download='plan2027-respaldo.json';a.click()}
+function imp(el){const f=el.files[0];if(!f)return;f.text().then(t=>{try{S={...def(),...JSON.parse(t)};save();render();toast('Importado','Datos restaurados')}catch(e){toast('Archivo inválido','','warn')}})}
+function wipe(){ask('¿Borrar todo?','Se eliminarán todos tus datos de este dispositivo.',()=>{S=def();save();render()},'Borrar')}
 
-        <!-- Interruptor Opcional de Metas -->
-        <div class="pt-3 border-t border-slate-800 space-y-3">
-          <div class="flex items-center justify-between">
-            <div>
-              <p class="text-xs font-bold uppercase text-sky-400">🎯 Sección de Metas (Opcional)</p>
-              <p class="text-[11px] text-slate-400">Actívalo si deseas llevar metas de ahorro</p>
-            </div>
-            <label class="relative inline-flex items-center cursor-pointer">
-              <input id="cfgEnableGoals" type="checkbox" onchange="toggleGoalsConfigUI()" class="sr-only peer">
-              <div class="w-10 h-5 bg-slate-700 rounded-full peer peer-checked:bg-sky-500 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
-            </label>
-          </div>
-
-          <div id="cfgGoalsBox" class="hidden space-y-2 bg-slate-900
+/* ---------- Navegación y arranque ---------- */
+function go(t){S.tab=t;save();render();scrollTo(0,0)}
+function render(){
+  $('mon').value=S.month;
+  $('title').textContent=TITLES[S.tab];
+  $('app').innerHTML={q:vQ,g:vG,m:vM,c:vC,s:vS}[S.tab]();
+  $('nav').innerHTML=TABS.map(([k,i,t])=>`<button onclick="go('${k}')" class="flex flex-col items-center justify-center text-[10px] font-semibold ${S.tab===k?'text-violet-400':'text-gray-400'}"><span class="text-lg leading-none mb-0.5">${i}</span>${t}</button>`).join('');
+}
+$('mon').innerHTML=MN.map((n,i)=>`<option value="2027-${String(i+1).padStart(2,'0')}">${n} 2027</option>`).join('');
+$('mon').onchange=e=>{S.month=e.target.value;save();render()};
+render();
+</script>
+</body>
+</html>
